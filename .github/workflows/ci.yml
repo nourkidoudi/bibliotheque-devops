@@ -36,7 +36,7 @@ jobs:
       - name: Build image
         run: docker build -t library/${{ matrix.service }}:${{ github.sha }} ./${{ matrix.service }}
       - name: Trivy scan
-        uses: aquasecurity/trivy-action@0.28.0
+        uses: aquasecurity/trivy-action@57a97c7e7821a5776cebc9bb87c984fa69cba8f1
         with:
           image-ref: library/${{ matrix.service }}:${{ github.sha }}
           severity: CRITICAL,HIGH
