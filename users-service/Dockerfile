@@ -10,6 +10,11 @@ RUN npm install --omit=dev --no-audit
 # ─── Production stage ────────────────────────────────────────────────────────
 FROM node:20-alpine
 
+# Sécurité : mises à jour Alpine et suppression de npm/yarn inutiles à l'exécution
+RUN apk upgrade --no-cache && \
+    rm -rf /usr/local/lib/node_modules/npm /usr/local/bin/npm /usr/local/bin/npx \
+           /opt/yarn* /usr/local/bin/yarn /usr/local/bin/yarnpkg
+
 # Security: run as non-root user
 RUN addgroup -S appgroup && adduser -S appuser -G appgroup
 
@@ -29,6 +34,4 @@ USER appuser
 EXPOSE 3001
 
 HEALTHCHECK --interval=30s --timeout=10s --start-period=5s --retries=3 \
-  CMD wget --no-verbose --tries=1 --spider http://localhost:3001/health || exit 1
-
-CMD ["node", "src/server.js"]
+  CMD wget --no-verbose --tries=1
