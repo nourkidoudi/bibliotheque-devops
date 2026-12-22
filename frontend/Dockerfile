@@ -17,6 +17,7 @@ RUN npm run build
 # Stage 2: Serve with Nginx
 # ============================================================
 FROM nginx:alpine
+RUN apk upgrade --no-cache
 
 # Remove default nginx html
 RUN rm -rf /usr/share/nginx/html/*

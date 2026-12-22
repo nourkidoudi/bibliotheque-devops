@@ -35,6 +35,8 @@ spec:
               valueFrom: {secretKeyRef: {name: library-secrets, key: POSTGRES_PASSWORD}}
             - name: JWT_SECRET
               valueFrom: {secretKeyRef: {name: library-secrets, key: JWT_SECRET}}
+            - name: SERVICE_API_KEY
+              valueFrom: {secretKeyRef: {name: library-secrets, key: SERVICE_API_KEY}}
           securityContext:
             allowPrivilegeEscalation: false
             capabilities: {drop: [ALL]}
