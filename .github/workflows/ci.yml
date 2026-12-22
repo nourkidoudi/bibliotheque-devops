@@ -43,3 +43,19 @@ jobs:
           severity: CRITICAL,HIGH
           ignore-unfixed: true
           exit-code: '1'
+              # Publication : uniquement sur main, et seulement si le scan Trivy a réussi
+      - name: Login Docker Hub
+        if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+        uses: docker/login-action@v3
+        with:
+          username: ${{ secrets.DOCKERHUB_USERNAME }}
+          password: ${{ secrets.DOCKERHUB_TOKEN }}
+      - name: Push image
+        if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+        run: |
+          IMAGE=${{ secrets.DOCKERHUB_USERNAME }}/bibliotheque-${{ matrix.service }}
+          SHORT=${GITHUB_SHA::7}
+          docker tag library/${{ matrix.service }}:${{ github.sha }} $IMAGE:$SHORT
+          docker tag library/${{ matrix.service }}:${{ github.sha }} $IMAGE:latest
+          docker push $IMAGE:$SHORT
+          docker push $IMAGE:latest
