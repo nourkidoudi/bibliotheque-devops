@@ -22,7 +22,10 @@ spec:
               valueFrom: {secretKeyRef: {name: library-secrets, key: MONGO_INITDB_ROOT_PASSWORD}}
           readinessProbe:
             exec: {command: ["mongosh", "--quiet", "--eval", "db.runCommand('ping').ok"]}
+            initialDelaySeconds: 15
             periodSeconds: 10
+            timeoutSeconds: 10
+            failureThreshold: 6
           resources:
             requests: {cpu: 100m, memory: 256Mi}
             limits: {cpu: 500m, memory: 768Mi}
