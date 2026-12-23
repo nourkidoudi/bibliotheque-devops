@@ -1,0 +1,30 @@
+apiVersion: kustomize.config.k8s.io/v1beta1
+kind: Kustomization
+
+namespace: library
+
+resources:
+  - 00-namespace.yaml
+  - 02-configmap.yaml
+  - 10-postgres-users.yaml
+  - 11-postgres-books.yaml
+  - 12-mongodb.yaml
+  - 20-users-service.yaml
+  - 21-books-uploads-pvc.yaml
+  - 21-books-service.yaml
+  - 22-loans-service.yaml
+  - 30-frontend-ingress.yaml
+
+images:
+  - name: REGISTRY/users-service
+    newName: nourki2003/bibliotheque-users-service
+    newTag: "2b9420f"
+  - name: REGISTRY/books-service
+    newName: nourki2003/bibliotheque-books-service
+    newTag: "2b9420f"
+  - name: REGISTRY/loans-service
+    newName: nourki2003/bibliotheque-loans-service
+    newTag: "2b9420f"
+  - name: REGISTRY/frontend
+    newName: nourki2003/bibliotheque-frontend
+    newTag: "2b9420f"
