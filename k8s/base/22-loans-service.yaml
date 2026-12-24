@@ -20,6 +20,10 @@ spec:
         runAsUser: 1001
         runAsGroup: 1001
         fsGroup: 1001
+      initContainers:
+        - name: wait-for-db
+          image: busybox:1.36
+          command: ['sh', '-c', 'until nc -z mongodb 27017; do echo waiting for db; sleep 2; done;']
       containers:
         - name: loans-service
           image: REGISTRY/loans-service:TAG   # remplacé par la CI / ArgoCD (ex. nourkidoudi/loans-service:<sha>)
