@@ -5,6 +5,7 @@ namespace: library
 
 resources:
   - 00-namespace.yaml
+  - 01-sealed-secret.yaml
   - 02-configmap.yaml
   - 10-postgres-users.yaml
   - 11-postgres-books.yaml
