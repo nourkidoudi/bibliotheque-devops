@@ -1,0 +1,30 @@
+apiVersion: monitoring.coreos.com/v1
+kind: PrometheusRule
+metadata:
+  name: bibliotheque-alerts
+  namespace: monitoring
+  labels:
+    release: kube-prometheus-stack   # à adapter : nom de l'installation Helm
+spec:
+  groups:
+    - name: bibliotheque
+      rules:
+        - alert: ApplicationIndisponible
+          expr: kube_deployment_status_replicas_available{namespace="bibliotheque"} == 0
+          for: 2m
+          labels: {severity: critical}
+          annotations:
+            summary: "Aucun réplica disponible pour {{ $labels.deployment }}"
+        - alert: RedemarragesFrequents
+          expr: increase(kube_pod_container_status_restarts_total{namespace="bibliotheque"}[15m]) > 3
+          labels: {severity: warning}
+          annotations:
+            summary: "{{ $labels.pod }} redémarre en boucle"
+        - alert: MemoireElevee
+          expr: |
+            sum by (pod, container) (container_memory_working_set_bytes{namespace="bibliotheque", container!="", container!="POD"})
+            / sum by (pod, container) (kube_pod_container_resource_limits{namespace="bibliotheque", resource="memory"}) > 0.9
+          for: 5m
+          labels: {severity: warning}
+          annotations:
+            summary: "{{ $labels.pod }} dépasse 90 % de sa limite mémoire"
