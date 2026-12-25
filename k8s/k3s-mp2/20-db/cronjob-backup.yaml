@@ -1,0 +1,46 @@
+apiVersion: batch/v1
+kind: CronJob
+metadata:
+  name: db-backup
+  namespace: library
+spec:
+  schedule: "*/5 * * * *"
+  concurrencyPolicy: Forbid
+  successfulJobsHistoryLimit: 3
+  jobTemplate:
+    spec:
+      template:
+        metadata:
+          labels:
+            app: db-backup
+            tier: backup
+        spec:
+          restartPolicy: OnFailure
+          containers:
+            - name: backup
+              image: postgres:16-alpine
+              command: ["/bin/sh", "-c"]
+              args:
+                - |
+                  set -e
+                  pg_dump -h postgres-users -U "$POSTGRES_USER" "$DB_USERS" > /backup/users-$(date +%Y%m%d-%H%M).sql
+                  pg_dump -h postgres-books -U "$POSTGRES_USER" "$DB_BOOKS" > /backup/books-$(date +%Y%m%d-%H%M).sql
+              env:
+                - name: POSTGRES_USER
+                  value: "postgres"
+                - name: DB_USERS
+                  value: "library_users"
+                - name: DB_BOOKS
+                  value: "library_books"
+                - name: PGPASSWORD
+                  valueFrom:
+                    secretKeyRef:
+                      name: library-secrets
+                      key: POSTGRES_PASSWORD
+              volumeMounts:
+                - name: backup
+                  mountPath: /backup
+          volumes:
+            - name: backup
+              persistentVolumeClaim:
+                claimName: backup-pvc
