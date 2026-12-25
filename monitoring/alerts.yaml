@@ -10,20 +10,20 @@ spec:
     - name: bibliotheque
       rules:
         - alert: ApplicationIndisponible
-          expr: kube_deployment_status_replicas_available{namespace="bibliotheque"} == 0
+          expr: kube_deployment_status_replicas_available{namespace="library"} == 0
           for: 2m
           labels: {severity: critical}
           annotations:
             summary: "Aucun réplica disponible pour {{ $labels.deployment }}"
         - alert: RedemarragesFrequents
-          expr: increase(kube_pod_container_status_restarts_total{namespace="bibliotheque"}[15m]) > 3
+          expr: increase(kube_pod_container_status_restarts_total{namespace="library"}[15m]) > 3
           labels: {severity: warning}
           annotations:
             summary: "{{ $labels.pod }} redémarre en boucle"
         - alert: MemoireElevee
           expr: |
-            max by (pod) (container_memory_working_set_bytes{namespace="bibliotheque", pod!=""})
-            / sum by (pod) (kube_pod_container_resource_limits{namespace="bibliotheque", resource="memory"}) > 0.9
+            max by (pod) (container_memory_working_set_bytes{namespace="library", pod!=""})
+            / sum by (pod) (kube_pod_container_resource_limits{namespace="library", resource="memory"}) > 0.9
           for: 5m
           labels: {severity: warning}
           annotations:
