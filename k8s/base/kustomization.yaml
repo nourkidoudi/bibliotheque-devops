@@ -19,13 +19,13 @@ resources:
 images:
   - name: REGISTRY/users-service
     newName: nourki2003/bibliotheque-users-service
-    newTag: "cd1db30"
+    newTag: "b27fa51"
   - name: REGISTRY/books-service
     newName: nourki2003/bibliotheque-books-service
-    newTag: "cd1db30"
+    newTag: "b27fa51"
   - name: REGISTRY/loans-service
     newName: nourki2003/bibliotheque-loans-service
-    newTag: "cd1db30"
+    newTag: "b27fa51"
   - name: REGISTRY/frontend
     newName: nourki2003/bibliotheque-frontend
-    newTag: "cd1db30"
+    newTag: "b27fa51"
