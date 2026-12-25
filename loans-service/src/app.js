@@ -1,3 +1,4 @@
+const mongoose = require('mongoose');
 const express = require('express');
 const cors = require('cors');
 const helmet = require('helmet');
@@ -35,6 +36,13 @@ app.get('/health', (req, res) => {
   });
 });
 
+app.get('/ready', (req, res) => {
+  // 1 = connected dans mongoose
+  if (mongoose.connection.readyState === 1) {
+    return res.status(200).json({ status: 'ready' });
+  }
+  return res.status(503).json({ status: 'not ready' });
+});
 // ─── 404 Handler ─────────────────────────────────────────────────────────────
 app.use((req, res) => {
   res.status(404).json({

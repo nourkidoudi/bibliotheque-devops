@@ -1,3 +1,4 @@
+const db = require('./models');
 const express = require('express');
 const cors = require('cors');
 const helmet = require('helmet');
@@ -39,6 +40,15 @@ app.get('/health', (req, res) => {
     timestamp: new Date().toISOString(),
     uptime: process.uptime(),
   });
+});
+// Readiness probe : vérifie la connexion DB
+app.get('/ready', async (req, res) => {
+  try {
+    await db.sequelize.authenticate();
+    res.status(200).json({ status: 'ready' });
+  } catch (err) {
+    res.status(503).json({ status: 'not ready', error: err.message });
+  }
 });
 
 // ─── 404 Handler ─────────────────────────────────────────────────────────────
