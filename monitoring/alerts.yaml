@@ -22,8 +22,8 @@ spec:
             summary: "{{ $labels.pod }} redémarre en boucle"
         - alert: MemoireElevee
           expr: |
-            sum by (pod, container) (container_memory_working_set_bytes{namespace="bibliotheque", container!="", container!="POD"})
-            / sum by (pod, container) (kube_pod_container_resource_limits{namespace="bibliotheque", resource="memory"}) > 0.9
+            max by (pod) (container_memory_working_set_bytes{namespace="bibliotheque", pod!=""})
+            / sum by (pod) (kube_pod_container_resource_limits{namespace="bibliotheque", resource="memory"}) > 0.9
           for: 5m
           labels: {severity: warning}
           annotations:
